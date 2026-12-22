@@ -22,6 +22,20 @@ struct CustomModifier: ViewModifier{
             .foregroundStyle(isEnabled ?  Color.black : Color.secondary)
     }
 }
+struct ButtonModifier: ViewModifier {
+    var color:Color
+    func body(content: Content) -> some View {
+        
+        content
+            .padding(.horizontal,14)
+            .padding(.vertical,6)
+            .background(color)
+            .clipShape(.capsule)
+            .foregroundStyle(.black)
+    }
+}
+
+
 struct GymModifier: ViewModifier{
     func body(content: Content) -> some View {
         content
@@ -35,6 +49,9 @@ extension View{
     }
     func gymModifier()-> some View{
         modifier(GymModifier())
+    }
+    func capsulledButton(color:Color)->some View{
+        modifier(ButtonModifier(color:color))
     }
 }
 struct SummaryBar:View {
@@ -51,6 +68,11 @@ struct SummaryBar:View {
             .padding().background(.thinMaterial)
     }
 }
+extension Double{
+    var kg:String{
+        return self.formatted()
+    }
+}
 struct ContentView: View {
     @State private var exercise=""
     @State private var selected: MuscleGroup = .chest
@@ -60,6 +82,7 @@ struct ContentView: View {
     @State private var reps=0
     @State private var time=0
     @State private var resetButton = false
+    private  var displayName:String{  exercise.isEmpty ? "New exercise":"\(exercise)"}
     enum MuscleGroup:String,CaseIterable{
         case chest
         case back
@@ -76,11 +99,11 @@ struct ContentView: View {
     var summary: String{
         switch selectedType {
         case .normal:
-            "\(exercise) · \(selected.rawValue) · \(series) × \(reps) @ \(weight) kg"
+            "\(displayName) · \(selected.rawValue) · \(series) × \(reps) @ \(weight.kg) kg"
         case .reps:
-            "\(exercise) · \(selected.rawValue) · \(series) × \(reps)"
+            "\(displayName) · \(selected.rawValue) · \(series) × \(reps)"
         case .time:
-            "\(exercise) · \(selected.rawValue) · \(series) × \(time) s"        }
+            "\(displayName) · \(selected.rawValue) · \(series) × \(time) s"        }
     }
     
     var body: some View {
@@ -144,7 +167,7 @@ struct ContentView: View {
                         resetButton=true
                         
                         
-                    }.foregroundStyle(.black).background(.green).clipShape(.capsule)
+                    }.capsulledButton(color: .gymAccent)
                     
                 }
         }
