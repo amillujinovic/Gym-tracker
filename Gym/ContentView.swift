@@ -8,16 +8,129 @@
 import SwiftUI
 
 struct ContentView: View {
-    var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
-        }
-        .padding()
+    @State private var exercise=""
+    @State private var selected: MuscleGroup = .chest
+    @State private var selectedType: ExerciseType = .normal
+    @State private var series = 0
+    @State private var weight=0.0
+    @State private var reps=0
+    @State private var time=0
+    @State private var resetButton = false
+    enum MuscleGroup:String,CaseIterable{
+        case chest
+        case back
+        case legs
+        case shoulders
+        case arms
+        case core
     }
-}
+    enum ExerciseType:String,CaseIterable{
+        case normal
+        case reps
+        case time
+    }
+    var summary: String{
+        switch selectedType {
+        case .normal:
+            "\(exercise) · \(selected.rawValue) · \(series) × \(reps) @ \(weight) kg"
+        case .reps:
+            "\(exercise) · \(selected.rawValue) · \(series) × \(reps)"
+        case .time:
+            "\(exercise) · \(selected.rawValue) · \(series) × \(time) s"        }
+    }
+    var body: some View {
+        NavigationStack{
+        ZStack{
+            LinearGradient(colors: [Color(red: 0x1A / 255, green: 0x1F / 255, blue: 0x27 / 255),
+                                    Color(red: 0x0E / 255, green: 0x10 / 255, blue: 0x14 / 255)                  ], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+            Form{
+                Section{
+                    TextField("Exercise",text: $exercise)}
+                Section{
+                    Picker("Pick a muscle group",selection: $selected){
+                        ForEach(MuscleGroup.allCases,id:\.self){
+                            unit in Text(unit.rawValue)
+                        }
+                    }
+                }
+                Section("Type"){
+                    Picker("Movement type",selection: $selectedType){
+                        ForEach(ExerciseType.allCases,id:\.self){
+                            unit in Text(unit.rawValue)
+                        }
+                    }.pickerStyle(.segmented)
+                }
+                Section("Details"){
+                    switch selectedType {
+                    case .normal:
+                        Stepper("Reps: \(reps)",value:$reps,in: 0...30)
+                        TextField("Weight", value:$weight,format:.number)
+                        
+                    case .reps:
+                        Stepper("Reps: \(reps)",
+                                value:$reps,in: 0...30)
+                    case .time:
+                        TextField("Time(s)",value:$time,format:.number)
+                    }
+                }
+                Section{
+                    Stepper("Series: \(series)",value: $series,in:0...40)
+                }
+                
+                
+            }
+            
+            .scrollContentBackground(.hidden)
+                .safeAreaInset(edge: .bottom){
+                    VStack{
+                        Text("Summary").font(.caption).foregroundStyle(.secondary).textCase(.uppercase)
+                        Text(summary).fontWeight(.semibold)
+                        Button{}label: {
+                            Text("Save")
+                                .fontWeight(.bold)
+                                .frame(maxWidth: .infinity)
+                        }
+                            .buttonStyle(.borderedProminent)
+                            .controlSize(.large)
+                            .tint(Color(red: 0xC8 / 255, green: 0xF0 / 255, blue: 0x4A / 255))
+                            .foregroundStyle(.black)
+                            .frame(maxWidth: .infinity)
+                    }.frame(maxWidth: .infinity).padding().background(.thinMaterial)
+                  
+                }
+            
+            
+                .navigationTitle("New training")
+                .preferredColorScheme(.dark)
+        }.alert("Reset this exercise", isPresented: $resetButton){
+            Button("Reset",role: .destructive){ reset()}
+            Button("Cancel",role:.cancel){}
+        } message:{
+            
+            Text("Name,weight,reps and series will be reset on default values!")
+        }
+        
+        .toolbar{
+            Button("Reset"){
+                resetButton=true
+               
+                
+            }.foregroundStyle(.black).background(.green).clipShape(.capsule)
+
+        }
+        }
+        
+    }
+    func reset(){
+        reps=0
+        series=0
+        time=0
+        weight=0
+    }
+    }
+    
+   
+
 
 #Preview {
     ContentView()
