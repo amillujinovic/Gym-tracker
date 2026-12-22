@@ -9,19 +9,32 @@ import SwiftUI
 extension Color
 {
     static let gymAccent=Color(red: 0xC8 / 255, green: 0xF0 / 255, blue: 0x4A / 255)
+    static let gymBackgroundTop = Color(red: 0x1A / 255, green: 0x1F / 255, blue: 0x27 / 255)
+    static let gymBackgroundBottom = Color(red: 0x0E / 255, green: 0x10 / 255, blue: 0x14 / 255)
 }
 struct CustomModifier: ViewModifier{
+    @Environment(\.isEnabled) private var isEnabled
     func body(content: Content) -> some View {
         content
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             .tint(.gymAccent)
-            .foregroundStyle(.black)
+            .foregroundStyle(isEnabled ?  Color.black : Color.secondary)
+    }
+}
+struct GymModifier: ViewModifier{
+    func body(content: Content) -> some View {
+        content
+            .background(LinearGradient(colors: [.gymBackgroundTop,.gymBackgroundBottom], startPoint: .top, endPoint: .bottom).ignoresSafeArea())
+            .scrollContentBackground(.hidden)
     }
 }
 extension View{
     func primaryButton()->some View{
         modifier(CustomModifier())
+    }
+    func gymModifier()-> some View{
+        modifier(GymModifier())
     }
 }
 struct SummaryBar:View {
@@ -35,7 +48,7 @@ struct SummaryBar:View {
                 Text("Save").fontWeight(.bold).frame(maxWidth:.infinity)
             }.primaryButton().disabled(!canSave)
         }.frame(maxWidth: .infinity)
-        .padding().background(.thinMaterial)
+            .padding().background(.thinMaterial)
     }
 }
 struct ContentView: View {
@@ -72,72 +85,68 @@ struct ContentView: View {
     
     var body: some View {
         NavigationStack{
-            ZStack{
-                LinearGradient(colors: [Color(red: 0x1A / 255, green: 0x1F / 255, blue: 0x27 / 255),
-                                        Color(red: 0x0E / 255, green: 0x10 / 255, blue: 0x14 / 255)                  ], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
-                Form{
-                    Section{
-                        TextField("Exercise",text: $exercise)}
-                    Section{
-                        Picker("Pick a muscle group",selection: $selected){
-                            ForEach(MuscleGroup.allCases,id:\.self){
-                                unit in Text(unit.rawValue)
-                            }
+            Form{
+                Section{
+                    TextField("Exercise",text: $exercise)}
+                Section{
+                    Picker("Pick a muscle group",selection: $selected){
+                        ForEach(MuscleGroup.allCases,id:\.self){
+                            unit in Text(unit.rawValue)
                         }
                     }
-                    Section("Type"){
-                        Picker("Movement type",selection: $selectedType){
-                            ForEach(ExerciseType.allCases,id:\.self){
-                                unit in Text(unit.rawValue)
-                            }
-                        }.pickerStyle(.segmented)
-                    }
-                    Section("Details"){
-                        switch selectedType {
-                        case .normal:
-                            Stepper("Reps: \(reps)",value:$reps,in: 0...30)
-                            TextField("Weight", value:$weight,format:.number)
-                            
-                        case .reps:
-                            Stepper("Reps: \(reps)",
-                                    value:$reps,in: 0...30)
-                        case .time:
-                            TextField("Time(s)",value:$time,format:.number)
+                }
+                Section("Type"){
+                    Picker("Movement type",selection: $selectedType){
+                        ForEach(ExerciseType.allCases,id:\.self){
+                            unit in Text(unit.rawValue)
                         }
+                    }.pickerStyle(.segmented)
+                }
+                Section("Details"){
+                    switch selectedType {
+                    case .normal:
+                        Stepper("Reps: \(reps)",value:$reps,in: 0...30)
+                        TextField("Weight", value:$weight,format:.number)
+                        
+                    case .reps:
+                        Stepper("Reps: \(reps)",
+                                value:$reps,in: 0...30)
+                    case .time:
+                        TextField("Time(s)",value:$time,format:.number)
                     }
-                    Section{
-                        Stepper("Series: \(series)",value: $series,in:0...40)
-                    }
-                    
-                    
+                }
+                Section{
+                    Stepper("Series: \(series)",value: $series,in:0...40)
                 }
                 
-                .scrollContentBackground(.hidden)
+            }.gymModifier()
+            
+            
                 .safeAreaInset(edge: .bottom){
                     SummaryBar(summary: summary,canSave: !exercise.isEmpty)
                 }
-                
-            }
             
             
-            .navigationTitle("New training")
-            .preferredColorScheme(.dark)
-            .alert("Reset this exercise", isPresented: $resetButton){
-                Button("Reset",role: .destructive){ reset()}
-                Button("Cancel",role:.cancel){}
-            } message:{
-                
-                Text("Name,weight,reps and series will be reset on default values!")
-            }
             
-            .toolbar{
-                Button("Reset"){
-                    resetButton=true
+            
+                .navigationTitle("New training")
+                .preferredColorScheme(.dark)
+                .alert("Reset this exercise", isPresented: $resetButton){
+                    Button("Reset",role: .destructive){ reset()}
+                    Button("Cancel",role:.cancel){}
+                } message:{
                     
+                    Text("Name,weight,reps and series will be reset on default values!")
+                }
+            
+                .toolbar{
+                    Button("Reset"){
+                        resetButton=true
+                        
+                        
+                    }.foregroundStyle(.black).background(.green).clipShape(.capsule)
                     
-                }.foregroundStyle(.black).background(.green).clipShape(.capsule)
-                
-            }
+                }
         }
     }
     func reset(){
