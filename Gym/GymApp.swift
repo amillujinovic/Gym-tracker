@@ -9,3 +9,4 @@ struct GymApp: App {
         }
     }
 }
+
