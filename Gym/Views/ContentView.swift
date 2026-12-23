@@ -14,11 +14,6 @@ struct ContentView: View {
     @State private var errMsg=""
     @State private var showingError=false
     private  var displayName:String{  exercise.isEmpty ? "New exercise":"\(exercise)"}
-    private var timeText:String{
-        Duration.seconds(time).formatted(.time(pattern: .minuteSecond))
-    }
-    
-    
     var summary: String{
         switch selectedType {
         case .normal:
@@ -77,7 +72,7 @@ struct ContentView: View {
                             Spacer()
                             Text(item.result)
                         }
-                    }
+                    }.onDelete(perform: delete(index:))
                     
                 }
             }.gymModifier()
@@ -156,6 +151,9 @@ struct ContentView: View {
         errTitle = title
         errMsg = message
         showingError = true
+    }
+    func delete(index: IndexSet){
+        exercises.remove(atOffsets: index)
     }
 
 }
