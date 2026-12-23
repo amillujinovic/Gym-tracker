@@ -57,10 +57,12 @@ extension View{
 struct SummaryBar:View {
     let summary:String
     var canSave:Bool
+    var date:Date
     var body: some View {
         VStack{
             Text("Summary").font(.caption).foregroundStyle(.secondary).textCase(.uppercase)
             Text(summary).fontWeight(.semibold).foregroundStyle(canSave ? .primary:.secondary)
+            Text("Date: \(date.formatted(date: .numeric,time:.omitted))")
             Button{}label: {
                 Text("Save").fontWeight(.bold).frame(maxWidth:.infinity)
             }.primaryButton().disabled(!canSave)
@@ -70,7 +72,7 @@ struct SummaryBar:View {
 }
 extension Double{
     var kg:String{
-        return self.formatted()
+        return self.formatted()+" kg"
     }
 }
 struct ContentView: View {
@@ -82,7 +84,11 @@ struct ContentView: View {
     @State private var reps=0
     @State private var time=0
     @State private var resetButton = false
+    @State private var date=Date.now
     private  var displayName:String{  exercise.isEmpty ? "New exercise":"\(exercise)"}
+    private var timeText:String{
+        Duration.seconds(time).formatted(.time(pattern: .minuteSecond))
+    }
     enum MuscleGroup:String,CaseIterable{
         case chest
         case back
@@ -99,16 +105,19 @@ struct ContentView: View {
     var summary: String{
         switch selectedType {
         case .normal:
-            "\(displayName) · \(selected.rawValue) · \(series) × \(reps) @ \(weight.kg) kg"
+            "\(displayName) · \(selected.rawValue) · \(series) × \(reps) @ \(weight.kg)"
         case .reps:
             "\(displayName) · \(selected.rawValue) · \(series) × \(reps)"
         case .time:
-            "\(displayName) · \(selected.rawValue) · \(series) × \(time) s"        }
+            "\(displayName) · \(selected.rawValue) · \(series) × \(timeText)"        }
     }
     
     var body: some View {
         NavigationStack{
             Form{
+                Section("Pick a date"){
+                    DatePicker("Pick a date",selection: $date,displayedComponents:.date)
+                }
                 Section{
                     TextField("Exercise",text: $exercise)}
                 Section{
@@ -129,13 +138,13 @@ struct ContentView: View {
                     switch selectedType {
                     case .normal:
                         Stepper("Reps: \(reps)",value:$reps,in: 0...30)
-                        TextField("Weight", value:$weight,format:.number)
-                        
+                        Stepper("Weight: \(weight.kg)",value:$weight,in:0...300,step:2.5)
+
                     case .reps:
                         Stepper("Reps: \(reps)",
                                 value:$reps,in: 0...30)
                     case .time:
-                        TextField("Time(s)",value:$time,format:.number)
+                        Stepper("Time: \(timeText)",value: $time,in:0...600,step:15)
                     }
                 }
                 Section{
@@ -146,7 +155,7 @@ struct ContentView: View {
             
             
                 .safeAreaInset(edge: .bottom){
-                    SummaryBar(summary: summary,canSave: !exercise.isEmpty)
+                    SummaryBar(summary: summary,canSave: !exercise.isEmpty,date:date)
                 }
             
             
@@ -178,6 +187,7 @@ struct ContentView: View {
         time=0
         weight=0
         exercise=""
+        date=Date.now
     }
 }
 
