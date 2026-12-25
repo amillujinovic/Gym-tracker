@@ -30,7 +30,7 @@ struct LogView: View {
                 .primaryButton()
             }
             .sheet(isPresented: $show) {
-                ContentView(exercises: Exercises())
+                ContentView(exercises: exercises)
             }
         }
     }
