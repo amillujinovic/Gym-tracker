@@ -1,4 +1,4 @@
-enum MuscleGroup:String,CaseIterable{
+enum MuscleGroup:String,CaseIterable,Codable{
     case chest
     case back
     case legs

@@ -5,7 +5,7 @@ import SwiftUI
 struct GymApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            LogView()
         }
     }
 }

@@ -1,5 +1,6 @@
 import SwiftUI
 struct SummaryBar:View {
+    
     let summary:String
     var canSave:Bool
     var date:Date

@@ -1,5 +1,25 @@
 import SwiftUI
+
+@Observable
+class Exercises{
+    var exercisesArray=[LoggedExercise](){
+        didSet{
+            if let encoded = try? JSONEncoder().encode(exercisesArray){
+                UserDefaults.standard.set(encoded, forKey: "Exercises")
+            }
+        }
+            }
+    init(){
+        if let savedItems=UserDefaults.standard.data(forKey: "Exercises"){
+            if let decoded = try? JSONDecoder().decode([LoggedExercise].self, from: savedItems){
+                exercisesArray=decoded
+                return
+            }
+        }
+    }
+}
 struct ContentView: View {
+    @Environment(\.dismiss) var dismiss
     @State private var exercise=""
     @State private var selected: MuscleGroup = .chest
     @State private var selectedType: ExerciseType = .normal
@@ -9,7 +29,7 @@ struct ContentView: View {
     @State private var time=0
     @State private var resetButton = false
     @State private var date=Date.now
-    @State private var exercises=[LoggedExercise]()
+    var exercises:Exercises
     @State private var errTitle=""
     @State private var errMsg=""
     @State private var showingError=false
@@ -62,29 +82,10 @@ struct ContentView: View {
                 Section{
                     Stepper("Series: \(series)",value: $series,in:0...40)
                 }
-                Section("Today"){
-                    ForEach(exercises){
-                        item in HStack{
-                            VStack(alignment: .leading){
-                                Text(item.title).fontWeight(.bold)
-                                Text(item.group.rawValue).fontWeight(.regular)
-                            }
-                            Spacer()
-                            Text(item.result)
-                        }
-                    }.onDelete(perform: delete(index:))
-                    
-                }
             }.gymModifier()
-            
-            
                 .safeAreaInset(edge: .bottom){
                     SummaryBar(summary: summary,canSave: !exercise.isEmpty,date:date,onSave:onSave)
                 }
-            
-            
-            
-            
                 .navigationTitle("New training")
                 .preferredColorScheme(.dark)
                 .alert("Reset this exercise", isPresented: $resetButton){
@@ -102,8 +103,6 @@ struct ContentView: View {
                 .toolbar{
                     Button("Reset"){
                         resetButton=true
-                        
-                        
                     }.capsulledButton(color: .gymAccent)
                     
                 }
@@ -144,20 +143,17 @@ struct ContentView: View {
         let singleExercise=LoggedExercise.init(title: exercise, group: selected, type: selectedType, series: series, reps: reps, weight: weight, date: date, time: time)
         
         withAnimation{
-            exercises.insert(singleExercise, at: 0)}
+            exercises.exercisesArray.insert(singleExercise, at: 0)}
         reset()
+        dismiss()
     }
     func wordError(title: String, message: String) {
         errTitle = title
         errMsg = message
         showingError = true
     }
-    func delete(index: IndexSet){
-        exercises.remove(atOffsets: index)
-    }
-
 }
 #Preview {
-    ContentView()
+    ContentView(exercises: Exercises())
 }
 

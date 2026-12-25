@@ -1,5 +1,5 @@
 import Foundation
-struct LoggedExercise: Identifiable{
+struct LoggedExercise: Identifiable,Codable{
     var title:String
     var group:MuscleGroup
     var type:ExerciseType
@@ -8,7 +8,7 @@ struct LoggedExercise: Identifiable{
     var weight: Double
     var date:Date
     var time:Int
-    let id=UUID()
+    var id=UUID()
     var result: String{
     switch  type {
         case .normal:
