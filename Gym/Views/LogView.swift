@@ -34,10 +34,11 @@ struct LogView: View {
             }
         }
     }
-    
-    func remove(at offsets: IndexSet) {
+    func remove(at offsets: IndexSet){
         exercises.exercisesArray.remove(atOffsets: offsets)
     }
+    
+    
 }
 
 #Preview {
