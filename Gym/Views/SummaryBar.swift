@@ -17,3 +17,13 @@ struct SummaryBar:View {
             .padding().background(.thinMaterial)
     }
 }
+
+#Preview {
+    SummaryBar(
+        summary: "Squat · 5 × 5 @ 100 kg",
+        canSave: true,
+        date: .now,
+        onSave: {}
+    )
+    .preferredColorScheme(.dark)
+}

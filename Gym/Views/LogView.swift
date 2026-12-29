@@ -7,15 +7,20 @@ struct LogView: View {
     var body: some View {
         NavigationStack {
             List {
-                ForEach(exercises.exercisesArray) { item in
-                    HStack {
-                        VStack(alignment: .leading) {
-                            Text(item.title)
-                            Text(item.group.rawValue)
-                                .foregroundStyle(.secondary)
+                ForEach($exercises.exercisesArray) { $item in
+                    NavigationLink{
+                        ExerciseDetailView(exercise: $item)
+                    } label:{
+                        HStack {
+                            VStack(alignment: .leading) {
+                                Text(item.title)
+                                Text(item.group.rawValue)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Text(item.result)
                         }
-                        Spacer()
-                        Text(item.result)
+                        
                     }
                 }
                 .onDelete(perform: remove(at:))

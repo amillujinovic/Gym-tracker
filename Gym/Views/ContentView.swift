@@ -23,6 +23,7 @@ struct ContentView: View {
     @State private var resetButton = false
     @Environment(\.dismiss) var dismiss
     @State private var viewModel=ViewModel()
+    @State private var counter=0
     var exercises:Exercises
     
     
@@ -65,7 +66,8 @@ struct ContentView: View {
                 Section{
                     Stepper("Series: \(viewModel.series)",value: $viewModel.series,in:0...40)
                 }
-            }.gymModifier()
+            }.sensoryFeedback(.success, trigger: counter)
+            .gymModifier()
                 .safeAreaInset(edge: .bottom){
                     SummaryBar(summary: viewModel.summary,canSave: viewModel.canSave,date:viewModel.date,onSave:save)
                 }
@@ -94,6 +96,7 @@ struct ContentView: View {
     func save(){
         if let newExercise=viewModel.makeExercise(){
             exercises.exercisesArray.insert(newExercise, at: 0)
+            counter+=1
             dismiss()
             
         }
