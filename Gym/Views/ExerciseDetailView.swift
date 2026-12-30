@@ -3,36 +3,36 @@ struct ExerciseDetailView:View{
     @Binding var exercise:LoggedExercise
     var body: some View {
         Form{
-                Section("Podaci"){
+                Section("Data"){
                         HStack{
-                            Text("Misicna grupa")
+                            Text("Muscle group")
                             Spacer()
                             Text("\(exercise.group)")
                         }
                         
                         HStack{
-                            Text("Tip")
+                            Text("Type")
                             Spacer()
                             Text("\(exercise.type)")
                         }
                         
                         
                         HStack{
-                            Text("Rezultat")
+                            Text("Result")
                             Spacer()
                             Text("\(exercise.result)").foregroundStyle(.green)
                         }
                     }
             Section{
-                Stepper("Serije:\(exercise.series)",value:$exercise.series,in: 0...100)
-                Stepper("Ponavljanja: \(exercise.reps)",value:$exercise.reps,in:0...50)
-                Stepper("Tezina: \(exercise.weight.formatted())",value:$exercise.weight,in:0...250)
+                Stepper("Series:\(exercise.series)",value:$exercise.series,in: 0...100)
+                Stepper("Reps: \(exercise.reps)",value:$exercise.reps,in:0...50)
+                Stepper("Weight: \(exercise.weight.formatted())",value:$exercise.weight,in:0...250)
             }header: {
-                Text("Uredi")
+                Text("Edit")
             }
             
             footer:{
-                Text("Nema dugmeta Sačuvaj: promjena odmah važi i u listi, a lista je odmah snima u UserDefaults.")
+                Text("No save button: changes apply to list automaticaly.")
             }
                                     
         }

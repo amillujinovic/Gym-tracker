@@ -8,7 +8,7 @@ class Exercises{
                 UserDefaults.standard.set(encoded, forKey: "Exercises")
             }
         }
-            }
+    }
     init(){
         if let savedItems=UserDefaults.standard.data(forKey: "Exercises"){
             if let decoded = try? JSONDecoder().decode([LoggedExercise].self, from: savedItems){
@@ -35,7 +35,18 @@ struct ContentView: View {
                     DatePicker("Pick a date",selection: $viewModel.date,displayedComponents:.date)
                 }
                 Section{
-                    TextField("Exercise",text: $viewModel.exercise)}
+                    NavigationLink(){
+                        ExerciseLibraryView(save:{
+                            name in viewModel.exercise=name
+                        })
+                    } label: {
+                        HStack{
+                            Text("Exercise:")
+                            Spacer()
+                            Text(viewModel.exercise.isEmpty ? "Chose":viewModel.exercise)
+                        }
+                    }
+                }
                 Section{
                     Picker("Pick a muscle group",selection: $viewModel.selected){
                         ForEach(MuscleGroup.allCases,id:\.self){
@@ -67,7 +78,7 @@ struct ContentView: View {
                     Stepper("Series: \(viewModel.series)",value: $viewModel.series,in:0...40)
                 }
             }.sensoryFeedback(.success, trigger: counter)
-            .gymModifier()
+                .gymModifier()
                 .safeAreaInset(edge: .bottom){
                     SummaryBar(summary: viewModel.summary,canSave: viewModel.canSave,date:viewModel.date,onSave:save)
                 }
@@ -94,13 +105,15 @@ struct ContentView: View {
         }
     }
     func save(){
+        print("save tapped")
         if let newExercise=viewModel.makeExercise(){
+            print("exercise made: \(newExercise.title)")
             exercises.exercisesArray.insert(newExercise, at: 0)
             counter+=1
             dismiss()
             
         }
-            
+        
     }
     
 }
