@@ -1,15 +1,15 @@
 import SwiftUI
-
+import SwiftData
 struct LogView: View {
-    @State private var exercises = Exercises()
+    @Environment(\.modelContext) var modelContext
     @State private var show = false
-    
+    @Query(sort:\LoggedExercise.date,order: .reverse) var exercises:[LoggedExercise]
     var body: some View {
         NavigationStack {
             List {
-                ForEach($exercises.exercisesArray) { $item in
+                ForEach(exercises) { item in
                     NavigationLink{
-                        ExerciseDetailView(exercise: $item)
+                        ExerciseDetailView(exercise: item)
                     } label:{
                         HStack {
                             VStack(alignment: .leading) {
@@ -35,17 +35,22 @@ struct LogView: View {
                 .primaryButton()
             }
             .sheet(isPresented: $show) {
-                ContentView(exercises: exercises)
+                ContentView()
             }
         }
     }
     func remove(at offsets: IndexSet){
-        exercises.exercisesArray.remove(atOffsets: offsets)
+        for offset in offsets{
+            let exercise=exercises[offset]
+            modelContext.delete(exercise)
+        }
     }
     
     
 }
 
 #Preview {
-    LogView()
-}
+        LogView()
+            .modelContainer(for: LoggedExercise.self, inMemory: true)
+    }
+

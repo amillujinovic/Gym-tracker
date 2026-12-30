@@ -1,6 +1,7 @@
 import SwiftUI
+import SwiftData
 struct ExerciseDetailView:View{
-    @Binding var exercise:LoggedExercise
+    @Bindable var exercise:LoggedExercise
     var body: some View {
         Form{
                 Section("Data"){
@@ -44,10 +45,12 @@ struct ExerciseDetailView:View{
         }
 
 #Preview {
-    
-    @Previewable @State var exercise = LoggedExercise(
-           title: "Squat", group: .legs, type: .normal,
-           series: 5, reps: 5, weight: 100, date: .now, time: 0
-       )
-       ExerciseDetailView(exercise: $exercise)
+    let config = ModelConfiguration(isStoredInMemoryOnly: true)
+        let container = try! ModelContainer(for: LoggedExercise.self, configurations: config)
+        let example = LoggedExercise(title: "Bench", group: .chest, type: .normal,
+                                     series: 3, reps: 8, weight: 60, date: .now, time: 0)
+        return NavigationStack {
+            ExerciseDetailView(exercise: example)
+        }
+
 }

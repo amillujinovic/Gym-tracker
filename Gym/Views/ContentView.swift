@@ -1,31 +1,12 @@
 import SwiftUI
-
-@Observable
-class Exercises{
-    var exercisesArray=[LoggedExercise](){
-        didSet{
-            if let encoded = try? JSONEncoder().encode(exercisesArray){
-                UserDefaults.standard.set(encoded, forKey: "Exercises")
-            }
-        }
-    }
-    init(){
-        if let savedItems=UserDefaults.standard.data(forKey: "Exercises"){
-            if let decoded = try? JSONDecoder().decode([LoggedExercise].self, from: savedItems){
-                exercisesArray=decoded
-                return
-            }
-        }
-    }
-}
+import SwiftData
 struct ContentView: View {
     
     @State private var resetButton = false
     @Environment(\.dismiss) var dismiss
+    @Environment(\.modelContext) var modelContext
     @State private var viewModel=ViewModel()
     @State private var counter=0
-    var exercises:Exercises
-    
     
     
     var body: some View {
@@ -108,7 +89,7 @@ struct ContentView: View {
         print("save tapped")
         if let newExercise=viewModel.makeExercise(){
             print("exercise made: \(newExercise.title)")
-            exercises.exercisesArray.insert(newExercise, at: 0)
+            modelContext.insert(newExercise)
             counter+=1
             dismiss()
             
@@ -118,6 +99,6 @@ struct ContentView: View {
     
 }
 #Preview {
-    ContentView(exercises: Exercises())
+    ContentView().modelContainer(for:LoggedExercise.self,inMemory: true)
 }
 
