@@ -18,9 +18,9 @@ struct LogView: View {
                                     .foregroundStyle(.secondary)
                             }
                             Spacer()
-                            Text(item.result)
+                            Text(item.result).foregroundStyle(item.weight>=100 ? Color.gymAccent:.primary)
+
                         }
-                        
                     }
                 }
                 .onDelete(perform: remove(at:))
@@ -29,10 +29,15 @@ struct LogView: View {
             .navigationTitle("GymLog")
             .preferredColorScheme(.dark)
             .toolbar {
-                Button("+") {
-                    show = true
+                ToolbarItem(placement: .topBarLeading){
+                    EditButton()
                 }
-                .primaryButton()
+                ToolbarItem(placement: .topBarTrailing){
+                    Button("+") {
+                        show = true
+                    }
+                    .primaryButton()
+                }
             }
             .sheet(isPresented: $show) {
                 ContentView()

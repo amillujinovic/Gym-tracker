@@ -2,6 +2,9 @@ import SwiftUI
 import SwiftData
 struct ExerciseDetailView:View{
     @Bindable var exercise:LoggedExercise
+    @Environment(\.modelContext) var modelContext
+    @Environment(\.dismiss) var dismiss
+    @State private var showAlert=false
     var body: some View {
         Form{
                 Section("Data"){
@@ -36,12 +39,26 @@ struct ExerciseDetailView:View{
                 Text("No save button: changes apply to list automaticaly.")
             }
                                     
+        }.alert("Are you sure",isPresented: $showAlert){
+            Button("Delete",role:.destructive,action: deleteExercise)
+            Button("Cancel",role:.cancel){
+                
+            }
+        
+        }.toolbar{
+            Button("You will delete",systemImage: "trash"){
+                showAlert=true
+            }
         }
         .navigationTitle(exercise.title).font(.title).gymModifier()
                 .preferredColorScheme(.dark)
                 
 
             }
+    func deleteExercise(){
+        modelContext.delete(exercise)
+        dismiss()
+    }
         }
 
 #Preview {
@@ -50,7 +67,7 @@ struct ExerciseDetailView:View{
         let example = LoggedExercise(title: "Bench", group: .chest, type: .normal,
                                      series: 3, reps: 8, weight: 60, date: .now, time: 0)
         return NavigationStack {
-            ExerciseDetailView(exercise: example)
+            ExerciseDetailView(exercise: example).modelContainer(container)
         }
 
 }
